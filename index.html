@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUS Triagem+ — Classificação de Risco e Triagem Hospitalar</title>
+  <style>
+    :root {
+      --bg: #eef4fa;
+      --surface: #ffffff;
+      --surface-soft: #f6f9fc;
+      --ink: #12263a;
+      --muted: #52687e;
+      --border: #d5e2ef;
+      --primary: #0b5cab;
+      --primary-dark: #08437d;
+      --primary-soft: #e3effb;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --success: #0f766e;
+      --success-soft: #ccfbf1;
+
+      /* Manchester colors */
+      --m-red-bg: #fee2e2; --m-red-fg: #991b1b; --m-red-bd: #fca5a5;
+      --m-orange-bg: #ffedd5; --m-orange-fg: #9a3412; --m-orange-bd: #fdba74;
+      --m-yellow-bg: #fef9c3; --m-yellow-fg: #854d0e; --m-yellow-bd: #fde047;
+      --m-green-bg: #dcfce7; --m-green-fg: #166534; --m-green-bd: #86efac;
+      --m-blue-bg: #dbeafe; --m-blue-fg: #1e40af; --m-blue-bd: #93c5fd;
+
+      --shadow: 0 10px 28px rgba(18, 38, 58, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0b5cab 0%, #1570bf 55%, #2b8cbe 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(8, 35, 65, 0.28);
+    }
+
+    .sus-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .login-card h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: var(--ink);
+    }
+
+    .login-card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(18, 38, 58, 0.04);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .session-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .session-pill {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      color: var(--ink);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #bfd1e3;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(11, 92, 171, 0.25);
+      border-color: var(--primary);
+    }
+
+    textarea { min-height: 72px; resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #e8f0f8; }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+    .btn-danger:hover { background: #fecaca; }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { opacity: 0.92; }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Queue & Filters */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .toolbar-left input, .toolbar-left select {
+      max-width: 220px;
+    }
+
+    .patient-card {
+      border: 1px solid var(--border);
+      border-left-width: 6px;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--surface-soft);
+    }
+
+    .risk-Vermelho { border-left-color: #dc2626; }
+    .risk-Laranja  { border-left-color: #ea580c; }
+    .risk-Amarelo  { border-left-color: #ca8a04; }
+    .risk-Verde    { border-left-color: #16a34a; }
+    .risk-Azul     { border-left-color: #2563eb; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .badge-Vermelho { background: var(--m-red-bg); color: var(--m-red-fg); border-color: var(--m-red-bd); }
+    .badge-Laranja  { background: var(--m-orange-bg); color: var(--m-orange-fg); border-color: var(--m-orange-bd); }
+    .badge-Amarelo  { background: var(--m-yellow-bg); color: var(--m-yellow-fg); border-color: var(--m-yellow-bd); }
+    .badge-Verde    { background: var(--m-green-bg); color: var(--m-green-fg); border-color: var(--m-green-bd); }
+    .badge-Azul     { background: var(--m-blue-bg); color: var(--m-blue-fg); border-color: var(--m-blue-bd); }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .patient-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .patient-name { font-size: 16px; font-weight: 800; }
+    .patient-meta { font-size: 12px; color: var(--muted); }
+
+    .vitals-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      margin: 8px 0;
+    }
+
+    .vitals-line span {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .audit-meta {
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    /* Log Table */
+    .log-list {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-card h3 { margin: 0 0 8px; font-size: 18px; }
+    .modal-card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+    pre.summary-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <section id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <div class="sus-badge">SISTEMA ÚNICO DE SAÚDE • ACESSO RESTRITO</div>
+      <h1>SUS Triagem+</h1>
+      <p>Identifique-se com seus dados profissionais para acessar a triagem e classificação de risco.</p>
+
+      <form id="loginForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="loginUser">Usuário / E-mail *</label>
+            <input id="loginUser" type="text" required placeholder="ex.: enfermagem.sus" />
+          </div>
+          <div class="field">
+            <label for="loginPass">Senha *</label>
+            <input id="loginPass" type="password" required placeholder="••••••••" />
+          </div>
+          <div class="field full">
+            <label for="profName">Nome completo do profissional *</label>
+            <input id="profName" type="text" required placeholder="Ex.: Ana Paula Souza" />
+          </div>
+          <div class="field">
+            <label for="profCategory">Categoria profissional *</label>
+            <select id="profCategory" required>
+              <option value="">Selecione...</option>
+              <option value="Enfermeiro(a)">Enfermeiro(a)</option>
+              <option value="Técnico(a) de Enfermagem">Técnico(a) de Enfermagem</option>
+              <option value="Médico(a)">Médico(a)</option>
+              <option value="Recepcionista / Acolhimento">Recepcionista / Acolhimento</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="profRegistry">Número de inscrição (COREN / CRM / Matrícula) *</label>
+            <input id="profRegistry" type="text" required placeholder="Ex.: COREN-MG 123456" />
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Entrar no SUS Triagem+</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div id="appScreen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <div class="brand-title">SUS Triagem+</div>
+          <div class="brand-sub">Sistema de Triagem e Classificação de Risco — Rede SUS</div>
+        </div>
+
+        <div class="session-box">
+          <div id="sessionInfo" class="session-pill"></div>
+          <button id="btnCallNext" type="button" class="btn btn-success btn-sm">Chamar próximo</button>
+          <button id="btnLogout" type="button" class="btn btn-secondary btn-sm">Sair da sessão</button>
+          <button id="btnCloseSystem" type="button" class="btn btn-danger btn-sm">Fechar sistema</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- INDICADORES -->
+      <section class="stats-grid" id="statsGrid"></section>
+
+      <div class="main-grid">
+        <!-- FORMULÁRIO DE TRIAGEM -->
+        <section class="panel">
+          <h2 id="formTitle">Nova Triagem / Cadastro de Paciente</h2>
+          <form id="triageForm">
+            <input type="hidden" id="editId" />
+            <div class="form-grid">
+              <div class="field full">
+                <label for="pName">Nome completo do paciente *</label>
+                <input id="pName" type="text" required placeholder="Nome completo" />
+              </div>
+
+              <div class="field">
+                <label for="pAge">Idade *</label>
+                <input id="pAge" type="number" min="0" max="130" required placeholder="Ex.: 42" />
+              </div>
+
+              <div class="field">
+                <label for="pDoc">Cartão SUS ou CPF *</label>
+                <input id="pDoc" type="text" required placeholder="CNS ou CPF" />
+              </div>
+
+              <div class="field">
+                <label for="pDuration">Tempo dos sintomas *</label>
+                <input id="pDuration" type="text" required placeholder="Ex.: Há 3 horas" />
+              </div>
+
+              <div class="field">
+                <label for="pRisk">Classificação Manchester *</label>
+                <select id="pRisk" required>
+                  <option value="Vermelho">Vermelho — Emergência (Imediato)</option>
+                  <option value="Laranja">Laranja — Muito Urgente (Até 10 min)</option>
+                  <option value="Amarelo">Amarelo — Urgente (Até 60 min)</option>
+                  <option value="Verde">Verde — Pouco Urgente (Até 120 min)</option>
+                  <option value="Azul">Azul — Não Urgente (Até 240 min)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="pBP">Pressão Arterial (PA)</label>
+                <input id="pBP" type="text" placeholder="Ex.: 120/80 mmHg" />
+              </div>
+
+              <div class="field">
+                <label for="pTemp">Temperatura (°C)</label>
+                <input id="pTemp" type="text" placeholder="Ex.: 36.8 °C" />
+              </div>
+
+              <div class="field">
+                <label for="pHR">Freq. Cardíaca (bpm)</label>
+                <input id="pHR" type="text" placeholder="Ex.: 78 bpm" />
+              </div>
+
+              <div class="field">
+                <label for="pSpO2">Saturação (SpO2 %)</label>
+                <input id="pSpO2" type="text" placeholder="Ex.: 98%" />
+              </div>
+
+              <div class="field">
+                <label for="pPain">Nível de dor (0 a 10)</label>
+                <input id="pPain" type="number" min="0" max="10" placeholder="0 a 10" />
+              </div>
+
+              <div class="field">
+                <label for="pStatus">Status</label>
+                <select id="pStatus">
+                  <option value="Aguardando">Aguardando</option>
+                  <option value="Em Atendimento">Em Atendimento</option>
+                  <option value="Concluído">Concluído</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="pComplaint">Queixa principal e observações clínicas *</label>
+                <textarea id="pComplaint" required placeholder="Descreva os sintomas principais..."></textarea>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button type="submit" id="btnSavePatient" class="btn btn-primary">Salvar triagem</button>
+              <button type="button" id="btnCancelEdit" class="btn btn-secondary hidden">Cancelar edição</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- FILA E HISTÓRICO -->
+        <div>
+          <section class="panel">
+            <h2>Fila de Pacientes (Ordenada por Risco)</h2>
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <input id="searchInput" type="search" placeholder="Buscar por nome, CPF ou CNS..." />
+                <select id="filterRisk">
+                  <option value="TODAS">Todas as cores</option>
+                  <option value="Vermelho">Vermelho</option>
+                  <option value="Laranja">Laranja</option>
+                  <option value="Amarelo">Amarelo</option>
+                  <option value="Verde">Verde</option>
+                  <option value="Azul">Azul</option>
+                </select>
+                <select id="filterStatus">
+                  <option value="TODOS">Todos os status</option>
+                  <option value="Aguardando">Aguardando</option>
+                  <option value="Em Atendimento">Em Atendimento</option>
+                  <option value="Concluído">Concluído</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="queueList"></div>
+          </section>
+
+          <section class="panel">
+            <h2>Histórico de Acessos e Registros</h2>
+            <div id="auditLog" class="log-list"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Deseja realmente prosseguir?</p>
+      <div class="actions-row" style="justify-content:flex-end;">
+        <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Cancelar</button>
+        <button id="confirmOkBtn" type="button" class="btn btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE FICHA / RESUMO -->
+  <div id="summaryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Ficha / Resumo da Triagem</h3>
+      <pre id="summaryContent" class="summary-box"></pre>
+      <div class="actions-row" style="justify-content:flex-end;">
+        <button id="copySummaryBtn" type="button" class="btn btn-secondary btn-sm">Copiar resumo</button>
+        <button id="closeSummaryBtn" type="button" class="btn btn-primary btn-sm">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = "sus_triagem_plus_v1";
+    const RISK_WEIGHT = { Vermelho: 1, Laranja: 2, Amarelo: 3, Verde: 4, Azul: 5 };
+
+    let state = {
+      session: null,
+      patients: [],
+      logs: []
+    };
+
+    let pendingConfirmAction = null;
+
+    function nowFormatted() {
+      return new Date().toLocaleString("pt-BR");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.session = parsed.session || null;
+          state.patients = Array.isArray(parsed.patients) ? parsed.patients : [];
+          state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function addLog(actionText) {
+      if (!state.session) return;
+      state.logs.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        timestamp: nowFormatted(),
+        profName: state.session.profName,
+        profCategory: state.session.profCategory,
+        profRegistry: state.session.profRegistry,
+        action: actionText
+      });
+      saveState();
+      renderLogs();
+    }
+
+    function askConfirm(title, message, onConfirm, danger = false) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      const okBtn = document.getElementById("confirmOkBtn");
+      okBtn.className = danger ? "btn btn-danger" : "btn btn-primary";
+      pendingConfirmAction = onConfirm;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+      pendingConfirmAction = null;
+      document.getElementById("confirmModal").classList.add("hidden");
+    });
+
+    document.getElementById("confirmOkBtn").addEventListener("click", () => {
+      const fn = pendingConfirmAction;
+      pendingConfirmAction = null;
+      document.getElementById("confirmModal").classList.add("hidden");
+      if (typeof fn === "function") fn();
+    });
+
+    /* LOGIN */
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("loginUser").value.trim();
+      const profName = document.getElementById("profName").value.trim();
+      const profCategory = document.getElementById("profCategory").value.trim();
+      const profRegistry = document.getElementById("profRegistry").value.trim();
+
+      if (!username || !profName || !profCategory || !profRegistry) return;
+
+      askConfirm(
+        "Confirmar entrada no sistema",
+        `Entrar no SUS Triagem+ como ${profName} (${profCategory} — ${profRegistry})?`,
+        () => {
+          state.session = {
+            username,
+            profName,
+            profCategory,
+            profRegistry,
+            loginAt: nowFormatted()
+          };
+          addLog(`Entrada no sistema (usuário: ${username})`);
+          saveState();
+          syncScreens();
+          showToast("Acesso liberado com registro profissional.");
+        }
+      );
+    });
+
+    /* LOGOUT & CLOSE */
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      askConfirm(
+        "Encerrar sessão",
+        "Deseja realmente sair da sessão atual? Será necessário fazer login novamente para acessar.",
+        () => {
+          addLog("Encerrou a sessão (logout)");
+          state.session = null;
+          saveState();
+          syncScreens();
+        }
+      );
+    });
+
+    document.getElementById("btnCloseSystem").addEventListener("click", () => {
+      askConfirm(
+        "Fechar sistema",
+        "Deseja realmente encerrar o atendimento e fechar o SUS Triagem+?",
+        () => {
+          addLog("Solicitou fechamento do sistema");
+          state.session = null;
+          saveState();
+          syncScreens();
+          document.getElementById("appScreen").classList.add("hidden");
+          document.getElementById("loginScreen").classList.add("hidden");
+          document.body.innerHTML = `
+            <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif;">
+              <div style="background:#fff;padding:32px;border-radius:14px;max-width:420px;box-shadow:0 12px 30px rgba(0,0,0,0.08);">
+                <h2 style="margin-top:0;color:#08437d;">SUS Triagem+ Encerrado</h2>
+                <p style="color:#52687e;">A sessão foi finalizada com segurança e o registro foi salvo no histórico local.</p>
+                <button onclick="location.reload()" style="padding:10px 16px;border-radius:8px;border:none;background:#0b5cab;color:#fff;font-weight:700;cursor:pointer;">Reabrir tela de login</button>
+              </div>
+            </div>
+          `;
+        },
+        true
+      );
+    });
+
+    function syncScreens() {
+      const loginScreen = document.getElementById("loginScreen");
+      const appScreen = document.getElementById("appScreen");
+
+      if (state.session) {
+        loginScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+        document.getElementById("sessionInfo").innerHTML =
+          `<strong>${escapeHtml(state.session.profName)}</strong> • ${escapeHtml(state.session.profCategory)} • ${escapeHtml(state.session.profRegistry)}`;
+        renderAll();
+      } else {
+        appScreen.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* TRIAGE FORM */
+    document.getElementById("triageForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const data = {
+        name: document.getElementById("pName").value.trim(),
+        age: document.getElementById("pAge").value.trim(),
+        doc: document.getElementById("pDoc").value.trim(),
+        duration: document.getElementById("pDuration").value.trim(),
+        risk: document.getElementById("pRisk").value,
+        bp: document.getElementById("pBP").value.trim() || "—",
+        temp: document.getElementById("pTemp").value.trim() || "—",
+        hr: document.getElementById("pHR").value.trim() || "—",
+        spo2: document.getElementById("pSpO2").value.trim() || "—",
+        pain: document.getElementById("pPain").value !== "" ? `${document.getElementById("pPain").value}/10` : "—",
+        status: document.getElementById("pStatus").value,
+        complaint: document.getElementById("pComplaint").value.trim()
+      };
+
+      const isEdit = Boolean(editId);
+      askConfirm(
+        isEdit ? "Confirmar alteração de triagem" : "Confirmar cadastro de paciente",
+        isEdit
+          ? `Deseja salvar as alterações na triagem de ${data.name} (${data.risk})?`
+          : `Deseja incluir ${data.name} na fila com classificação ${data.risk}?`,
+        () => {
+          const actor = {
+            profName: state.session.profName,
+            profCategory: state.session.profCategory,
+            profRegistry: state.session.profRegistry,
+            at: nowFormatted()
+          };
+
+          if (isEdit) {
+            const idx = state.patients.findIndex((p) => p.id === editId);
+            if (idx !== -1) {
+              state.patients[idx] = {
+                ...state.patients[idx],
+                ...data,
+                updatedBy: actor
+              };
+              addLog(`Editou triagem de "${data.name}" (Risco: ${data.risk}, Status: ${data.status})`);
+              showToast("Triagem atualizada.");
+            }
+          } else {
+            state.patients.push({
+              id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+              createdAt: nowFormatted(),
+              createdBy: actor,
+              updatedBy: actor,
+              ...data
+            });
+            addLog(`Cadastrou paciente "${data.name}" com risco ${data.risk}`);
+            showToast("Paciente adicionado à fila.");
+          }
+
+          resetForm();
+          saveState();
+          renderAll();
+        }
+      );
+    });
+
+    function resetForm() {
+      document.getElementById("triageForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "Nova Triagem / Cadastro de Paciente";
+      document.getElementById("btnSavePatient").textContent = "Salvar triagem";
+      document.getElementById("btnCancelEdit").classList.add("hidden");
+    }
+
+    document.getElementById("btnCancelEdit").addEventListener("click", () => {
+      askConfirm("Cancelar edição", "Deseja descartar as alterações em andamento?", resetForm);
+    });
+
+    function startEdit(id) {
+      const p = state.patients.find((item) => item.id === id);
+      if (!p) return;
+      document.getElementById("editId").value = p.id;
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pAge").value = p.age;
+      document.getElementById("pDoc").value = p.doc;
+      document.getElementById("pDuration").value = p.duration;
+      document.getElementById("pRisk").value = p.risk;
+      document.getElementById("pBP").value = p.bp === "—" ? "" : p.bp;
+      document.getElementById("pTemp").value = p.temp === "—" ? "" : p.temp;
+      document.getElementById("pHR").value = p.hr === "—" ? "" : p.hr;
+      document.getElementById("pSpO2").value = p.spo2 === "—" ? "" : p.spo2;
+      document.getElementById("pPain").value = p.pain.includes("/") ? p.pain.split("/")[0] : "";
+      document.getElementById("pStatus").value = p.status;
+      document.getElementById("pComplaint").value = p.complaint;
+
+      document.getElementById("formTitle").textContent = `Editando Triagem: ${p.name}`;
+      document.getElementById("btnSavePatient").textContent = "Salvar alterações";
+      document.getElementById("btnCancelEdit").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function changeStatus(id, nextStatus) {
+      const p = state.patients.find((item) => item.id === id);
+      if (!p) return;
+      askConfirm(
+        "Confirmar mudança de status",
+        `Alterar status de ${p.name} para "${nextStatus}"?`,
+        () => {
+          p.status = nextStatus;
+          p.updatedBy = {
+            profName: state.session.profName,
+            profCategory: state.session.profCategory,
+            profRegistry: state.session.profRegistry,
+            at: nowFormatted()
+          };
+          addLog(`Alterou status de "${p.name}" para "${nextStatus}"`);
+          saveState();
+          renderAll();
+          showToast(`Status: ${nextStatus}`);
+        }
+      );
+    }
+
+    function deletePatient(id) {
+      const p = state.patients.find((item) => item.id === id);
+      if (!p) return;
+      askConfirm(
+        "Confirmar exclusão",
+        `Deseja realmente remover o registro de ${p.name} da fila?`,
+        () => {
+          state.patients = state.patients.filter((item) => item.id !== id);
+          addLog(`Removeu registro do paciente "${p.name}"`);
+          saveState();
+          renderAll();
+          showToast("Registro removido.");
+        },
+        true
+      );
+    }
+
+    document.getElementById("btnCallNext").addEventListener("click", () => {
+      const sortedWaiting = [...state.patients]
+        .filter((p) => p.status === "Aguardando")
+        .sort((a, b) => (RISK_WEIGHT[a.risk] || 99) - (RISK_WEIGHT[b.risk] || 99));
+
+      if (!sortedWaiting.length) {
+        showToast("Não há pacientes aguardando na fila.");
+        return;
+      }
+
+      const next = sortedWaiting[0];
+      askConfirm(
+        "Chamar próximo paciente",
+        `Chamar ${next.name} (Risco: ${next.risk}) e colocar em "Em Atendimento"?`,
+        () => {
+          next.status = "Em Atendimento";
+          next.updatedBy = {
+            profName: state.session.profName,
+            profCategory: state.session.profCategory,
+            profRegistry: state.session.profRegistry,
+            at: nowFormatted()
+          };
+          addLog(`Chamou paciente "${next.name}" (${next.risk}) para atendimento`);
+          saveState();
+          renderAll();
+          openSummary(next.id);
+        }
+      );
+    });
+
+    function openSummary(id) {
+      const p = state.patients.find((item) => item.id === id);
+      if (!p) return;
+      const resp = p.updatedBy || p.createdBy || {};
+      const text = [
+        "=== SUS TRIAGEM+ — RESUMO DA FICHA ===",
+        `Paciente: ${p.name} (${p.age} anos)`,
+        `Documento (CNS/CPF): ${p.doc}`,
+        `Classificação Manchester: ${p.risk}`,
+        `Status atual: ${p.status}`,
+        `Tempo dos sintomas: ${p.duration}`,
+        `Sinais vitais: PA ${p.bp} | Temp ${p.temp} | FC ${p.hr} | SpO2 ${p.spo2} | Dor ${p.pain}`,
+        `Queixa principal: ${p.complaint}`,
+        `Responsável: ${resp.profName || "—"} (${resp.profCategory || "—"} — ${resp.profRegistry || "—"})`,
+        `Data/Hora: ${resp.at || p.createdAt || "—"}`
+      ].join("\n");
+
+      document.getElementById("summaryContent").textContent = text;
+      document.getElementById("summaryModal").classList.remove("hidden");
+    }
+
+    document.getElementById("closeSummaryBtn").addEventListener("click", () => {
+      document.getElementById("summaryModal").classList.add("hidden");
+    });
+
+    document.getElementById("copySummaryBtn").addEventListener("click", () => {
+      const txt = document.getElementById("summaryContent").textContent;
+      navigator.clipboard?.writeText(txt).then(() => showToast("Resumo copiado."));
+    });
+
+    /* FILTERS & RENDER */
+    ["searchInput", "filterRisk", "filterStatus"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderQueue);
+      document.getElementById(id).addEventListener("change", renderQueue);
+    });
+
+    function renderStats() {
+      const total = state.patients.length;
+      const waiting = state.patients.filter((p) => p.status === "Aguardando").length;
+      const urgent = state.patients.filter((p) => ["Vermelho", "Laranja"].includes(p.risk) && p.status !== "Concluído").length;
+      const done = state.patients.filter((p) => p.status === "Concluído").length;
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total na Triagem</div><div class="stat-value">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Aguardando</div><div class="stat-value">${waiting}</div></div>
+        <div class="stat-card"><div class="stat-label">Vermelho / Laranja</div><div class="stat-value" style="color:var(--danger);">${urgent}</div></div>
+        <div class="stat-card"><div class="stat-label">Concluídos</div><div class="stat-value" style="color:var(--success);">${done}</div></div>
+      `;
+    }
+
+    function renderQueue() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const riskFilter = document.getElementById("filterRisk").value;
+      const statusFilter = document.getElementById("filterStatus").value;
+
+      const list = [...state.patients]
+        .sort((a, b) => (RISK_WEIGHT[a.risk] || 99) - (RISK_WEIGHT[b.risk] || 99))
+        .filter((p) => {
+          const matchesQuery =
+            !q ||
+            p.name.toLowerCase().includes(q) ||
+            p.doc.toLowerCase().includes(q) ||
+            p.complaint.toLowerCase().includes(q);
+          const matchesRisk = riskFilter === "TODAS" || p.risk === riskFilter;
+          const matchesStatus = statusFilter === "TODOS" || p.status === statusFilter;
+          return matchesQuery && matchesRisk && matchesStatus;
+        });
+
+      const container = document.getElementById("queueList");
+      if (!list.length) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:14px;">Nenhum paciente encontrado com os filtros atuais.</p>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((p) => {
+          const resp = p.updatedBy || p.createdBy || {};
+          return `
+            <article class="patient-card risk-${escapeHtml(p.risk)}">
+              <div class="patient-top">
+                <div>
+                  <span class="badge badge-${escapeHtml(p.risk)}">${escapeHtml(p.risk)}</span>
+                  <span class="status-tag">${escapeHtml(p.status)}</span>
+                  <div class="patient-name" style="margin-top:6px;">${escapeHtml(p.name)} <span class="patient-meta">(${escapeHtml(p.age)} anos)</span></div>
+                  <div class="patient-meta">CNS/CPF: ${escapeHtml(p.doc)} • Sintomas: ${escapeHtml(p.duration)}</div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openSummary('${p.id}')">Ficha</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="startEdit('${p.id}')">Editar</button>
+                  ${p.status !== "Em Atendimento" ? `<button type="button" class="btn btn-primary btn-sm" onclick="changeStatus('${p.id}','Em Atendimento')">Atender</button>` : ""}
+                  ${p.status !== "Concluído" ? `<button type="button" class="btn btn-success btn-sm" onclick="changeStatus('${p.id}','Concluído')">Concluir</button>` : ""}
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deletePatient('${p.id}')">Excluir</button>
+                </div>
+              </div>
+
+              <div style="font-size:13px;"><strong>Queixa:</strong> ${escapeHtml(p.complaint)}</div>
+
+              <div class="vitals-line">
+                <span><strong>PA:</strong> ${escapeHtml(p.bp)}</span>
+                <span><strong>Temp:</strong> ${escapeHtml(p.temp)}</span>
+                <span><strong>FC:</strong> ${escapeHtml(p.hr)}</span>
+                <span><strong>SpO2:</strong> ${escapeHtml(p.spo2)}</span>
+                <span><strong>Dor:</strong> ${escapeHtml(p.pain)}</span>
+              </div>
+
+              <div class="audit-meta">
+                Registrado/atualizado por: <strong>${escapeHtml(resp.profName || "—")}</strong> (${escapeHtml(resp.profCategory || "—")} • ${escapeHtml(resp.profRegistry || "—")}) em ${escapeHtml(resp.at || p.createdAt || "—")}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderLogs() {
+      const container = document.getElementById("auditLog");
+      if (!state.logs.length) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:13px;">Nenhum registro no histórico ainda.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.logs
+        .map(
+          (l) => `
+          <div class="log-item">
+            <div><strong>${escapeHtml(l.action)}</strong></div>
+            <div style="color:var(--muted);margin-top:3px;">
+              ${escapeHtml(l.profName)} • ${escapeHtml(l.profCategory)} • ${escapeHtml(l.profRegistry)} — ${escapeHtml(l.timestamp)}
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderAll() {
+      renderStats();
+      renderQueue();
+      renderLogs();
+    }
+
+    loadState();
+    syncScreens();
+  </script>
+</body>
+</html>
